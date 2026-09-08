@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: ptx-mobile-transmittal
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: APP_USERNAME
+        value: an
+      - key: APP_PASSWORD
+        sync: false
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: DROPBOX_APP_KEY
+        sync: false
+      - key: DROPBOX_APP_SECRET
+        sync: false
+      - key: DROPBOX_REFRESH_TOKEN
+        sync: false
+      - key: DROPBOX_PROJECTS_ROOT
+        value: /An Cao/PTX Projects
+      - key: DROPBOX_PATH_ROOT_MODE
+        value: auto
+      - key: ENABLE_GOOGLE_SHEETS
+        value: "true"
+      - key: GOOGLE_SERVICE_ACCOUNT_B64
+        sync: false
+      - key: NEW_SHEET_SHARE_ANYONE_WRITER
+        value: "false"
+      - key: NEW_SHEET_SHARE_WITH_EMAIL
+        sync: false

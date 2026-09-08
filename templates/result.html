@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <div class="row between gap">
+    <h2>Kết quả</h2>
+    <a class="ghost button-link" href="{{ url_for('index') }}">← Về DUMP</a>
+  </div>
+  <div class="files">
+  {% for r in results %}
+    <article class="file {{ 'done' if r.ok else 'error' }}">
+      <div class="file-head">
+        <span class="filename">{{ r.filename }}</span>
+        <span class="badge {{ 'done' if r.ok else 'error' }}">{{ r.status }}</span>
+      </div>
+      <div class="message">{{ r.message }}</div>
+      {% if r.destination_path %}<div class="path">{{ r.destination_path }}</div>{% endif %}
+      {% if r.google_updated is sameas true %}<div class="tiny">✓ Google Sheets đã cập nhật</div>{% endif %}
+    </article>
+  {% endfor %}
+  </div>
+</section>
+{% endblock %}

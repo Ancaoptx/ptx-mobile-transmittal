@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập · PTX Mobile{% endblock %}
+{% block content %}
+<section class="card login-card">
+  <h2>🔐 Chỉ dành cho anh</h2>
+  <p class="muted">App không nằm trong Dropbox chung. Source code chạy trên server riêng.</p>
+  {% if config_errors %}
+    <div class="alert error">
+      {% for e in config_errors %}<div>{{ e }}</div>{% endfor %}
+    </div>
+  {% endif %}
+  <form method="post" action="{{ url_for('login_post') }}" class="stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Tài khoản<input name="username" autocomplete="username" required></label>
+    <label>Mật khẩu<input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="primary" type="submit">Vào Transmittal</button>
+  </form>
+</section>
+{% endblock %}

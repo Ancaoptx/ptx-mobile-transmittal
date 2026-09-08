@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="status-grid">
+  <div class="card compact"><div class="label">Dropbox</div><div class="value">{{ health.get('dropbox', 'Not connected') }}</div></div>
+  <div class="card compact"><div class="label">Chế độ</div><div class="value">{{ 'Chuyển file + Google Sheets' if google_enabled else 'Chỉ chuyển file Dropbox' }}</div></div>
+</section>
+
+<section class="card">
+  <div class="row between gap">
+    <div>
+      <h2>📥 DUMP</h2>
+      <p class="muted">{{ projects_root }}/DUMP</p>
+    </div>
+    <a class="ghost button-link" href="{{ url_for('index') }}">↻ Quét lại</a>
+  </div>
+
+  {% if fatal_error %}
+    <div class="alert error">{{ fatal_error }}</div>
+  {% elif not plans %}
+    <div class="empty">DUMP đang trống. Không có gì cần gửi 🎯</div>
+  {% else %}
+  <form method="post" action="{{ url_for('run_transmittal') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="files">
+      {% for p in plans %}
+      <article class="file {{ p.status }}">
+        <div class="file-head">
+          <label class="check-wrap">
+            <input type="checkbox" name="selected" value="{{ p.filename }}" {% if p.can_run %}checked{% else %}disabled{% endif %}>
+            <span class="filename">{{ p.filename }}</span>
+          </label>
+          <span class="badge {{ p.status }}">{{ p.status }}</span>
+        </div>
+        {% if p.file_info and p.file_info.supported %}
+        <div class="meta">
+          <span>Job {{ p.file_info.job_number }}</span>
+          <span>DWG {{ p.file_info.drawing_number }}</span>
+          <span>Rev {{ p.file_info.revision }}</span>
+          {% if p.file_info.pour %}<span>{{ p.file_info.pour }}</span>{% endif %}
+        </div>
+        {% endif %}
+        <div class="message">{{ p.message }}</div>
+        {% if p.destination_path %}<div class="path">→ {{ p.destination_path }}</div>{% endif %}
+        {% if p.conflicts %}
+          <details>
+            <summary>File hiện có ({{ p.conflicts|length }})</summary>
+            {% for c in p.conflicts %}<div class="tiny">• {{ c.filename }} → sẽ lưu vào Rev {{ c.revision }}/ngày</div>{% endfor %}
+          </details>
+        {% endif %}
+        {% if p.needs_force %}
+          <label class="force">
+            <input type="checkbox" name="force::{{ p.filename }}" value="1">
+            Tôi xác nhận vẫn gửi revision thấp hơn
+          </label>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    <div class="sticky-run">
+      <button class="primary big" type="submit">🚀 RUN TRANSMITTAL</button>
+    </div>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}
